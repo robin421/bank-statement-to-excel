@@ -19,6 +19,20 @@ const siteUrl = String(process.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL || 'ht
   '',
 );
 
+// Canonical host for these three tax pages is tax.wattflow.net (edge 301).
+// Keep the pages in this repo; only omit them from the www sitemap.
+const TAX_PAGES_CANONICAL_ON_SUBDOMAIN = new Set([
+  '/no-tax-on-overtime-calculator',
+  '/no-tax-on-tips-calculator',
+  '/w2-box-12-code-tt',
+]);
+
+/** @param {string} page */
+function includeInWwwSitemap(page) {
+  const pathname = new URL(page).pathname.replace(/\/+$/, '') || '/';
+  return !TAX_PAGES_CANONICAL_ON_SUBDOMAIN.has(pathname);
+}
+
 export default defineConfig({
   site: siteUrl,
   output: 'static',
@@ -35,6 +49,7 @@ export default defineConfig({
         defaultLocale: 'en',
         locales: Object.fromEntries(LOCALE_CODES.map((code) => [code, code])),
       },
+      filter: includeInWwwSitemap,
       // <lastmod> = date of the last git commit that touched the page's source
       // file. Omitted (rather than faked) when it cannot be known: shallow
       // clones, dynamic routes, or no git at all.
